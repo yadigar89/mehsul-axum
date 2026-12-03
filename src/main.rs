@@ -69,8 +69,29 @@ async fn mehsul_elave(Json(m): Json<Mehsul>) ->String {
         Err(e) => return format!("SQL xetasi: {e}"),
     }
 }
+fn baza_hazirla() {
+    let baza = match Connection::open("mehsullar.db") {
+        Ok(b) =>b,
+        Err(e) => {
+            println!("Baza xetasi: {e}");
+            return;
+        }
+    };
+    if let Err(e) = baza.execute(
+        "CREATE TABLE IF NOT EXISTS mehsullar (
+                id INTEGER PRIMARY KEY,
+                ad TEXT NOT NULL,
+                qiymet REAL NOT NULL
+        )",
+        (),
+    ) {
+        println!("SQL xetasi: {e}");
+    }
+}
 #[tokio::main] 
 async fn main() {
+        baza_hazirla();
+    
     let app = Router::new()
         .route("/", get(ana_sehife))
         .route("/salam", get(salam))
