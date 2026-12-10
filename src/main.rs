@@ -162,6 +162,9 @@ async fn sehife() ->Html<String> {
     Html(html)
 }
 async fn forma_elave(Form(m): Form<Mehsul>)-> Result<Redirect, StatusCode>{
+    if m.ad.trim().is_empty() {
+        return Err(StatusCode::BAD_REQUEST);
+    }
     let baza = match Connection::open("mehsullar.db"){
         Ok(b) =>b,
         Err(e) =>{
