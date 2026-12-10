@@ -1,10 +1,12 @@
-use axum::{routing::get, Router};
+use axum::{routing::{get, post}, Router};
 use axum::response::Html;
 use axum::extract::Path;
 use axum::Json;
 use rusqlite::Connection;
 use serde::{Serialize, Deserialize};
 use axum::http::StatusCode;
+use axum::Form;
+use axum::response::Redirect;
 
 #[derive(Serialize, Deserialize)]
 struct Mehsul{
@@ -121,6 +123,64 @@ async fn mehsul_sil(Path(id): Path<i64>) ->StatusCode {
         }
     }
 }
+async fn sehife() ->Html<String> {
+    let mut html = String::from("<h1>Mehsullar</h1><ul>");
+
+    let baza = match Connection::open("mehsullar.db") {
+        Ok(b) =>b,
+        Err(e) =>{
+            println!("Baza xetasi: {e}");
+            return Html(String::from("<p>Baza xetasi</p>"));
+        }
+    };
+    let mut sorgu = match baza.prepare("SELECT ad, qiymet FROM mehsullar") {
+        Ok(s) =>s,
+        Err(e) => {
+            println!("SQL xetasi: {e}");
+            return Html(String::from("<p>SQL xetasi</p>"));
+        }
+    };
+    let neticeler = sorgu.query_map((), |setir| {
+        Ok(Mehsul {
+            ad: setir.get(0)?,
+            qiymet: setir.get(1)?,
+        })
+    });
+    match neticeler {
+        Ok(siralar) =>{
+            for sira in siralar {
+                match sira {
+                    Ok(m) =>html.push_str(&format!("<li>{} - {} AZN</li>", html_temizle(&m.ad), m.qiymet)),
+                    Err(e) =>println!("Setir xetasi: {e}"),
+                }
+            }
+        }
+        Err(e) =>println!("SQL xetasi: {e}"),
+    }
+        html.push_str("</ul>");
+    html.push_str(r#"<h2>Yeni məhsul</h2><form method="post" action="/elave"><input name="ad" placeholder="Ad"><input name="qiymet" placeholder="Qiymət"><button>Əlavə et</button></form>"#);
+    Html(html)
+}
+async fn forma_elave(Form(m): Form<Mehsul>)-> Result<Redirect, StatusCode>{
+    let baza = match Connection::open("mehsullar.db"){
+        Ok(b) =>b,
+        Err(e) =>{
+            println!("Baza xetasi: {e}");
+            return Err(StatusCode::INTERNAL_SERVER_ERROR);
+        }
+    };
+    let netice = baza.execute(
+        "INSERT INTO mehsullar (ad, qiymet) VALUES (?1, ?2)",
+        (&m.ad, m.qiymet),
+    );
+    match netice{
+        Ok(_) =>Ok(Redirect::to("/sehife")),
+        Err(e) =>{
+            println!("SQL xetasi: {e}");
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
 fn baza_hazirla() {
     let baza = match Connection::open("mehsullar.db") {
         Ok(b) =>b,
@@ -140,6 +200,11 @@ fn baza_hazirla() {
         println!("SQL xetasi: {e}")
     }
 }
+fn html_temizle(metn: &str) ->String{
+    metn.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+}
 #[tokio::main]
 async fn main() {
     baza_hazirla();
@@ -149,7 +214,9 @@ async fn main() {
         .route("/salam", get(salam))
         .route("/salam/{ad}", get(salam_ad))
         .route("/mehsullar", get(mehsullar).post(mehsul_elave))
-        .route("/mehsullar/{id}", get(mehsul_tek).delete(mehsul_sil));
+        .route("/mehsullar/{id}", get(mehsul_tek).delete(mehsul_sil))
+        .route("/sehife", get(sehife))
+        .route("/elave", post(forma_elave));
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.unwrap();
     axum::serve(listener, app).await.unwrap();
