@@ -133,7 +133,7 @@ async fn sehife() ->Html<String> {
             return Html(String::from("<p>Baza xetasi</p>"));
         }
     };
-    let mut sorgu = match baza.prepare("SELECT ad, qiymet FROM mehsullar") {
+    let mut sorgu = match baza.prepare("SELECT id, ad, qiymet FROM mehsullar") {
         Ok(s) =>s,
         Err(e) => {
             println!("SQL xetasi: {e}");
@@ -141,16 +141,21 @@ async fn sehife() ->Html<String> {
         }
     };
     let neticeler = sorgu.query_map((), |setir| {
-        Ok(Mehsul {
-            ad: setir.get(0)?,
-            qiymet: setir.get(1)?,
-        })
+        let id: i64 = setir.get(0)?;
+        let ad: String = setir.get(1)?;
+        let qiymet: f64 = setir.get(2)?;
+        Ok((id, ad, qiymet))
     });
     match neticeler {
         Ok(siralar) =>{
             for sira in siralar {
                 match sira {
-                    Ok(m) =>html.push_str(&format!("<li>{} - {} AZN</li>", html_temizle(&m.ad), m.qiymet)),
+                    Ok((id, ad, qiymet)) =>html.push_str(&format!(
+                        r#"<li>{} - {} AZN<form method="post" action="/sil/{}" style="display:inline"><button>Sil</button></form></li>"#,
+                        html_temizle(&ad),
+                        qiymet,
+                        id
+                    )),
                     Err(e) =>println!("Setir xetasi: {e}"),
                 }
             }
@@ -180,6 +185,22 @@ async fn forma_elave(Form(m): Form<Mehsul>)-> Result<Redirect, StatusCode>{
         (&m.ad, m.qiymet),
     );
     match netice{
+        Ok(_) =>Ok(Redirect::to("/sehife")),
+        Err(e) =>{
+            println!("SQL xetasi: {e}");
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
+async fn forma_sil(Path(id): Path<i64>) ->Result<Redirect, StatusCode>{
+    let baza = match Connection::open("mehsullar.db") {
+        Ok(b) =>b,
+        Err(e) => {
+            println!("Baza xetasi: {e}");
+            return Err(StatusCode::INTERNAL_SERVER_ERROR);
+        }
+    };
+    match baza.execute("DELETE FROM mehsullar WHERE id = ?1",(id,)) {
         Ok(_) =>Ok(Redirect::to("/sehife")),
         Err(e) =>{
             println!("SQL xetasi: {e}");
@@ -222,7 +243,8 @@ async fn main() {
         .route("/mehsullar", get(mehsullar).post(mehsul_elave))
         .route("/mehsullar/{id}", get(mehsul_tek).delete(mehsul_sil))
         .route("/sehife", get(sehife))
-        .route("/elave", post(forma_elave));
+        .route("/elave", post(forma_elave))
+        .route("/sil/{id}", post(forma_sil));
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.unwrap();
     axum::serve(listener, app).await.unwrap();
