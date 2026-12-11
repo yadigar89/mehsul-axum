@@ -2,6 +2,10 @@
 
 axum və SQLite ilə yazılmış sadə veb server. Məhsulları göstərir və əlavə edir.
 
+## Görünüş
+
+![Məhsul səhifəsi](docs/sehife.png)
+
 ## Ünvanlar
 
 - `GET /` : ana səhifə
