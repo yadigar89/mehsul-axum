@@ -232,6 +232,9 @@ fn html_temizle(metn: &str) ->String{
         .replace("<", "&lt;")
         .replace(">", "&gt;")
 }
+fn baza_ac() ->Result<Connection, rusqlite::Error> {
+    Connection::open("mehsullar.db")
+}
 #[tokio::main]
 async fn main() {
     baza_hazirla();
