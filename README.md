@@ -1,6 +1,6 @@
 # Mehsul Axum
 
-axum və SQLite ilə yazılmış sadə veb server. Məhsulları göstərir və əlavə edir.
+A simple web server written in Rust with axum and SQLite. It lists products, adds new ones and deletes them.
 
 ## Görünüş
 
