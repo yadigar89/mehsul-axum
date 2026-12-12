@@ -2,9 +2,9 @@
 
 A simple web server written in Rust with axum and SQLite. It lists products, adds new ones and deletes them.
 
-## Görünüş
+## Screenshot
 
-![Məhsul səhifəsi](docs/sehife.png)
+![Product page](docs/sehife.png)
 
 ## Endpoints
 
