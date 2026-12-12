@@ -25,9 +25,9 @@ Then open `http://localhost:3000` in your browser.
 
 The server creates the file `mehsullar.db` and the table `mehsullar` on its first start. You do not need to set up a database.
 
-## Məhsul əlavə etmək
+## Add a product
 
-PowerShell-də (server işləyərkən, ayrı terminalda):
+In PowerShell (while the server is running, in a separate terminal):
 
 ```
 Invoke-RestMethod -Method Post -Uri http://localhost:3000/mehsullar -ContentType "application/json" -Body '{"ad":"Alma","qiymet":1.5}'
