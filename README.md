@@ -21,9 +21,9 @@ cargo run
 
 Then open `http://localhost:3000` in your browser.
 
-## Baza
+## Database
 
-Server ilk dəfə işə düşəndə `mehsullar.db` faylını və `mehsullar` cədvəlini özü yaradır. Ayrıca baza quraşdırmaq lazım deyil.
+The server creates the file `mehsullar.db` and the table `mehsullar` on its first start. You do not need to set up a database.
 
 ## Məhsul əlavə etmək
 
