@@ -1,6 +1,7 @@
 use axum::{routing::{get, post}, Router};
 use axum::response::Html;
 use axum::extract::Path;
+use axum::extract::State;
 use axum::Json;
 use rusqlite::Connection;
 use serde::{Serialize, Deserialize};
@@ -8,6 +9,10 @@ use axum::http::StatusCode;
 use axum::Form;
 use axum::response::Redirect;
 
+#[derive(Clone)]
+struct Veziyyet{
+    baza_yolu: String,
+}
 #[derive(Serialize, Deserialize)]
 struct Mehsul{
     ad: String,
@@ -22,10 +27,10 @@ async fn salam() ->&'static str {
 async fn salam_ad(Path(ad): Path<String>) ->String {
     format!("Salam {} necesen", ad)
 }
-async fn mehsullar() ->Json<Vec<Mehsul>> {
+async fn mehsullar(State(v): State<Veziyyet>)->Json<Vec<Mehsul>> {
     let mut siyahi: Vec<Mehsul> = Vec::new();
 
-    let baza = match Connection::open("mehsullar.db") {
+    let baza = match baza_ac_yol(&v.baza_yolu) {
         Ok(b) =>b,
         Err(e) => {
             println!("Baza xetasi: {e}");
@@ -235,9 +240,16 @@ fn html_temizle(metn: &str) ->String{
 fn baza_ac() ->Result<Connection, rusqlite::Error> {
     Connection::open("mehsullar.db")
 }
+fn baza_ac_yol(yol: &str) ->Result<Connection, rusqlite::Error> {
+    Connection::open(yol)
+}
 #[tokio::main]
 async fn main() {
     baza_hazirla();
+
+    let v = Veziyyet {
+        baza_yolu: String::from("mehsullar.db"),
+    };
 
     let app = Router::new()
         .route("/", get(ana_sehife))
@@ -247,7 +259,8 @@ async fn main() {
         .route("/mehsullar/{id}", get(mehsul_tek).delete(mehsul_sil))
         .route("/sehife", get(sehife))
         .route("/elave", post(forma_elave))
-        .route("/sil/{id}", post(forma_sil));
+        .route("/sil/{id}", post(forma_sil))
+        .with_state(v);
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.unwrap();
     axum::serve(listener, app).await.unwrap();
