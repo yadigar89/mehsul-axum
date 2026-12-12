@@ -6,7 +6,7 @@ A simple web server written in Rust with axum and SQLite. It lists products, add
 
 ![Məhsul səhifəsi](docs/sehife.png)
 
-## Ünvanlar
+## Endpoints
 
 - `GET /` : ana səhifə
 - `GET /salam/{ad}` : adla salamlayır
