@@ -11,15 +11,15 @@ A simple web server written in Rust with axum and SQLite. It lists products, add
 - `GET /` : ana səhifə
 - `GET /salam/{ad}` : greets someone by name
 - `GET /mehsullar` : returns all products as JSON
-- `POST /mehsullar` : yeni məhsul əlavə edir
+- `POST /mehsullar` : adds a new product
 
-## İşlətmə
+## How to run
 
 ```
 cargo run
 ```
 
-Sonra brauzerdə `http://localhost:3000` aç.
+Then open `http://localhost:3000` in your browser.
 
 ## Baza
 
