@@ -12,6 +12,11 @@ A simple web server written in Rust with axum and SQLite. It lists products, add
 - `GET /salam/{ad}` : greets someone by name
 - `GET /mehsullar` : returns all products as JSON
 - `POST /mehsullar` : adds a new product
+- `GET /mehsullar/{id}` : returns one product by its number
+- `DELETE /mehsullar/{id}` : deletes one product by its number
+- `GET /sehife` : shows the product list as a web page
+- `POST /elave` : adds a product from the web form
+- `POST /sil/{id}` : deletes a product from the web form
 
 ## How to run
 
