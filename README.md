@@ -9,8 +9,8 @@ A simple web server written in Rust with axum and SQLite. It lists products, add
 ## Endpoints
 
 - `GET /` : ana səhifə
-- `GET /salam/{ad}` : adla salamlayır
-- `GET /mehsullar` : bazadakı məhsulları JSON kimi göstərir
+- `GET /salam/{ad}` : greets someone by name
+- `GET /mehsullar` : returns all products as JSON
 - `POST /mehsullar` : yeni məhsul əlavə edir
 
 ## İşlətmə
