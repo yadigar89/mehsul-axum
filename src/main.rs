@@ -129,10 +129,10 @@ async fn mehsul_sil(State(v): State<Veziyyet>,Path(id): Path<i64>) ->StatusCode 
         }
     }
 }
-async fn sehife() ->Html<String> {
+async fn sehife(State(v): State<Veziyyet>) ->Html<String> {
     let mut html = String::from("<h1>Mehsullar</h1><ul>");
 
-    let baza = match Connection::open("mehsullar.db") {
+    let baza = match baza_ac_yol(&v.baza_yolu) {
         Ok(b) =>b,
         Err(e) =>{
             println!("Baza xetasi: {e}");
@@ -198,8 +198,8 @@ async fn forma_elave(State(v): State<Veziyyet>,Form(m): Form<Mehsul>)-> Result<R
         }
     }
 }
-async fn forma_sil(Path(id): Path<i64>) ->Result<Redirect, StatusCode>{
-    let baza = match Connection::open("mehsullar.db") {
+async fn forma_sil(State(v): State<Veziyyet>,Path(id): Path<i64>) ->Result<Redirect, StatusCode>{
+    let baza = match baza_ac_yol(&v.baza_yolu) {
         Ok(b) =>b,
         Err(e) => {
             println!("Baza xetasi: {e}");
@@ -214,8 +214,8 @@ async fn forma_sil(Path(id): Path<i64>) ->Result<Redirect, StatusCode>{
         }
     }
 }
-fn baza_hazirla() {
-    let baza = match Connection::open("mehsullar.db") {
+fn baza_hazirla(yol: &str) {
+    let baza = match baza_ac_yol(yol) {
         Ok(b) =>b,
         Err(e) => {
             println!("Baza xetasi: {e}");
@@ -238,19 +238,16 @@ fn html_temizle(metn: &str) ->String{
         .replace("<", "&lt;")
         .replace(">", "&gt;")
 }
-fn baza_ac() ->Result<Connection, rusqlite::Error> {
-    Connection::open("mehsullar.db")
-}
 fn baza_ac_yol(yol: &str) ->Result<Connection, rusqlite::Error> {
     Connection::open(yol)
 }
 #[tokio::main]
 async fn main() {
-    baza_hazirla();
 
     let v = Veziyyet {
         baza_yolu: String::from("mehsullar.db"),
     };
+    baza_hazirla(&v.baza_yolu);
 
     let app = Router::new()
         .route("/", get(ana_sehife))
