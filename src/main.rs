@@ -260,6 +260,14 @@ async fn main() {
         .route("/sil/{id}", post(forma_sil))
         .with_state(v);
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.unwrap();
-    axum::serve(listener, app).await.unwrap();
+    let listener = match tokio::net::TcpListener::bind("127.0.0.1:3000").await {
+        Ok(l) =>l,
+        Err(e) => {
+            println!("Server baslamadi(3000 qapisi): {e}");
+            return;
+        }
+    };
+    if let Err(e) = axum::serve(listener, app).await {
+        println!("Server xetasi: {e}");
+    }
 }
