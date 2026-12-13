@@ -63,8 +63,8 @@ async fn mehsullar(State(v): State<Veziyyet>)->Json<Vec<Mehsul>> {
     }
     Json(siyahi)
 }
-async fn mehsul_elave(Json(m): Json<Mehsul>) ->(StatusCode,String) {
-    let baza = match Connection::open("mehsullar.db") {
+async fn mehsul_elave(State(v): State<Veziyyet>,Json(m): Json<Mehsul>) ->(StatusCode,String) {
+    let baza = match baza_ac_yol(&v.baza_yolu) {
         Ok(b) =>b,
         Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, format!("Baza xetasi: {e}")),
     };
@@ -172,14 +172,14 @@ async fn sehife() ->Html<String> {
     html.push_str(r#"<h2>Yeni məhsul</h2><form method="post" action="/elave"><input name="ad" placeholder="Ad"><input name="qiymet" placeholder="Qiymət"><button>Əlavə et</button></form>"#);
     Html(html)
 }
-async fn forma_elave(Form(m): Form<Mehsul>)-> Result<Redirect, StatusCode>{
+async fn forma_elave(State(v): State<Veziyyet>,Form(m): Form<Mehsul>)-> Result<Redirect, StatusCode>{
     if m.ad.trim().is_empty() {
         return Err(StatusCode::BAD_REQUEST);
     }
     if m.qiymet < 0.0 {
         return Err(StatusCode::BAD_REQUEST);
     }
-    let baza = match Connection::open("mehsullar.db"){
+    let baza = match baza_ac_yol(&v.baza_yolu){
         Ok(b) =>b,
         Err(e) =>{
             println!("Baza xetasi: {e}");
