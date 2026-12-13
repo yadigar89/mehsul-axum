@@ -83,8 +83,9 @@ async fn mehsul_elave(Json(m): Json<Mehsul>) ->(StatusCode,String) {
         ),
     }
 }
-async fn mehsul_tek(Path(id): Path<i64>) ->Result<Json<Mehsul>, StatusCode>{
-    let baza = match Connection::open("mehsullar.db") {
+async fn mehsul_tek(State(v): State<Veziyyet>,
+Path(id): Path<i64>) ->Result<Json<Mehsul>, StatusCode>{
+    let baza = match baza_ac_yol(&v.baza_yolu) {
         Ok(b) =>b,
         Err(e) =>{
             println!("Baza xetasi: {e}");
@@ -110,8 +111,8 @@ async fn mehsul_tek(Path(id): Path<i64>) ->Result<Json<Mehsul>, StatusCode>{
         }
     }
 }
-async fn mehsul_sil(Path(id): Path<i64>) ->StatusCode {
-    let baza = match Connection::open("mehsullar.db") {
+async fn mehsul_sil(State(v): State<Veziyyet>,Path(id): Path<i64>) ->StatusCode {
+    let baza = match baza_ac_yol(&v.baza_yolu) {
         Ok(b) =>b,
         Err(e) => {
             println!("Baza xetasi: {e}");
