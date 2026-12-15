@@ -1,6 +1,8 @@
 mod yardimci;
 mod baza;
+mod mehsul;
 
+use mehsul::Mehsul;
 use baza::{baza_ac_yol, baza_hazirla};
 use yardimci::html_temizle;
 use axum::{routing::{get, post}, Router};
@@ -8,8 +10,6 @@ use axum::response::Html;
 use axum::extract::Path;
 use axum::extract::State;
 use axum::Json;
-use rusqlite::Connection;
-use serde::{Serialize, Deserialize};
 use axum::http::StatusCode;
 use axum::Form;
 use axum::response::Redirect;
@@ -20,11 +20,7 @@ struct Veziyyet{
     baza_yolu: String,
     sayac: Arc<Mutex<u32>>,
 }
-#[derive(Serialize, Deserialize)]
-struct Mehsul{
-    ad: String,
-    qiymet: f64,
-}
+
 async fn ana_sehife() ->Html<&'static str> {
     Html("<h1>Mehsul Sayti</h1><p>Xos Gelmisen</p>")
 }
