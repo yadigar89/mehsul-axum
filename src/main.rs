@@ -1,5 +1,7 @@
 mod yardimci;
+mod baza;
 
+use baza::{baza_ac_yol, baza_hazirla};
 use yardimci::html_temizle;
 use axum::{routing::{get, post}, Router};
 use axum::response::Html;
@@ -222,28 +224,7 @@ async fn forma_sil(State(v): State<Veziyyet>,Path(id): Path<i64>) ->Result<Redir
         }
     }
 }
-fn baza_hazirla(yol: &str) {
-    let baza = match baza_ac_yol(yol) {
-        Ok(b) =>b,
-        Err(e) => {
-            println!("Baza xetasi: {e}");
-            return;
-        }
-    };
-    if let Err(e) = baza.execute(
-        "CREATE TABLE IF NOT EXISTS mehsullar (
-                id INTEGER PRIMARY KEY,
-                ad TEXT NOT NULL,
-                qiymet NOT NULL
-        )",
-        (),
-    ) {
-        println!("SQL xetasi: {e}")
-    }
-}
-fn baza_ac_yol(yol: &str) ->Result<Connection, rusqlite::Error> {
-    Connection::open(yol)
-}
+
 #[tokio::main]
 async fn main() {
 
