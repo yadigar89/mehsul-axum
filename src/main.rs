@@ -1,3 +1,6 @@
+mod yardimci;
+
+use yardimci::html_temizle;
 use axum::{routing::{get, post}, Router};
 use axum::response::Html;
 use axum::extract::Path;
@@ -8,10 +11,12 @@ use serde::{Serialize, Deserialize};
 use axum::http::StatusCode;
 use axum::Form;
 use axum::response::Redirect;
+use std::sync::{Arc, Mutex};
 
 #[derive(Clone)]
 struct Veziyyet{
     baza_yolu: String,
+    sayac: Arc<Mutex<u32>>,
 }
 #[derive(Serialize, Deserialize)]
 struct Mehsul{
@@ -170,6 +175,9 @@ async fn sehife(State(v): State<Veziyyet>) ->Html<String> {
     }
         html.push_str("</ul>");
     html.push_str(r#"<h2>Yeni məhsul</h2><form method="post" action="/elave"><input name="ad" placeholder="Ad"><input name="qiymet" placeholder="Qiymət"><button>Əlavə et</button></form>"#);
+    let mut d = v.sayac.lock().unwrap();
+    *d += 1;
+    html.push_str(&format!("<p>Sehife {} defe acilib</p>", *d));
     Html(html)
 }
 async fn forma_elave(State(v): State<Veziyyet>,Form(m): Form<Mehsul>)-> Result<Redirect, StatusCode>{
@@ -233,11 +241,6 @@ fn baza_hazirla(yol: &str) {
         println!("SQL xetasi: {e}")
     }
 }
-fn html_temizle(metn: &str) ->String{
-    metn.replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-}
 fn baza_ac_yol(yol: &str) ->Result<Connection, rusqlite::Error> {
     Connection::open(yol)
 }
@@ -246,6 +249,7 @@ async fn main() {
 
     let v = Veziyyet {
         baza_yolu: String::from("mehsullar.db"),
+        sayac: Arc::new(Mutex::new(0)),
     };
     baza_hazirla(&v.baza_yolu);
 
