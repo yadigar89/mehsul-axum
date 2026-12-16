@@ -4,19 +4,16 @@ mod mehsul;
 mod vezyyet;
 mod handlerler;
 
-use handlerler::sehife;
+use handlerler::{forma_elave, forma_sil, sehife};
 use vezyyet::Veziyyet;
 use mehsul::Mehsul;
 use baza::{baza_ac_yol, baza_hazirla};
-use yardimci::html_temizle;
 use axum::{routing::{get, post}, Router};
 use axum::response::Html;
 use axum::extract::Path;
 use axum::extract::State;
 use axum::Json;
 use axum::http::StatusCode;
-use axum::Form;
-use axum::response::Redirect;
 use std::sync::{Arc, Mutex};
 
 
@@ -129,49 +126,6 @@ async fn mehsul_sil(State(v): State<Veziyyet>,Path(id): Path<i64>) ->StatusCode 
         Err(e) => {
             println!("SQL xetasi: {e}");
             StatusCode::INTERNAL_SERVER_ERROR
-        }
-    }
-}
-
-async fn forma_elave(State(v): State<Veziyyet>,Form(m): Form<Mehsul>)-> Result<Redirect, StatusCode>{
-    if m.ad.trim().is_empty() {
-        return Err(StatusCode::BAD_REQUEST);
-    }
-    if m.qiymet < 0.0 {
-        return Err(StatusCode::BAD_REQUEST);
-    }
-    let baza = match baza_ac_yol(&v.baza_yolu){
-        Ok(b) =>b,
-        Err(e) =>{
-            println!("Baza xetasi: {e}");
-            return Err(StatusCode::INTERNAL_SERVER_ERROR);
-        }
-    };
-    let netice = baza.execute(
-        "INSERT INTO mehsullar (ad, qiymet) VALUES (?1, ?2)",
-        (&m.ad, m.qiymet),
-    );
-    match netice{
-        Ok(_) =>Ok(Redirect::to("/sehife")),
-        Err(e) =>{
-            println!("SQL xetasi: {e}");
-            Err(StatusCode::INTERNAL_SERVER_ERROR)
-        }
-    }
-}
-async fn forma_sil(State(v): State<Veziyyet>,Path(id): Path<i64>) ->Result<Redirect, StatusCode>{
-    let baza = match baza_ac_yol(&v.baza_yolu) {
-        Ok(b) =>b,
-        Err(e) => {
-            println!("Baza xetasi: {e}");
-            return Err(StatusCode::INTERNAL_SERVER_ERROR);
-        }
-    };
-    match baza.execute("DELETE FROM mehsullar WHERE id = ?1",(id,)) {
-        Ok(_) =>Ok(Redirect::to("/sehife")),
-        Err(e) =>{
-            println!("SQL xetasi: {e}");
-            Err(StatusCode::INTERNAL_SERVER_ERROR)
         }
     }
 }

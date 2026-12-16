@@ -1,6 +1,7 @@
-use axum::{extract::State, response::Html};
+use axum::{extract::{Path, State}, http::StatusCode, response::{Html, Redirect}, Form};
 
 use crate::baza::baza_ac_yol;
+use crate::mehsul::Mehsul;
 use crate::vezyyet::Veziyyet;
 use crate::yardimci::html_temizle;
 
@@ -51,4 +52,46 @@ pub async fn sehife(State(v): State<Veziyyet>) ->Html<String> {
     *d +=1;
     html.push_str(&format!("<p>Sehife {} defe acilib</p>", *d));
     Html(html)
+}
+pub async fn forma_elave(State(v): State<Veziyyet>, Form(m): Form<Mehsul>) ->Result<Redirect, StatusCode> {
+    if m.ad.trim().is_empty() {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    if m.qiymet < 0.0 {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    let baza = match baza_ac_yol(&v.baza_yolu) {
+        Ok(b) => b,
+        Err(e) => {
+            println!("Baza xetasi: {e}");
+            return Err(StatusCode::INTERNAL_SERVER_ERROR);
+        }
+    };
+    let netice = baza.execute(
+        "INSERT INTO mehsullar (ad, qiymet) VALUES (?1, ?2)",
+        (&m.ad, m.qiymet),
+    );
+    match netice {
+        Ok(_) => Ok(Redirect::to("/sehife")),
+        Err(e) =>{
+            println!("SQL xetasi: {e}");
+            return Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
+pub async fn forma_sil(State(v): State<Veziyyet>, Path(id): Path<i64>) ->Result<Redirect, StatusCode> {
+    let baza = match baza_ac_yol(&v.baza_yolu) {
+        Ok(b) =>b,
+        Err(e) => {
+            println!("Baza xetasi: {e}");
+            return Err(StatusCode::INTERNAL_SERVER_ERROR);
+        }
+    };
+    match baza.execute("DELETE FROM mehsullar WHERE id = ?1", (id,)) {
+        Ok(_) =>Ok(Redirect::to("/sehife")),
+        Err(e) => {
+            println!("SQL xetasi: {e}");
+            return Err(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
 }
