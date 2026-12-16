@@ -13,12 +13,12 @@ pub fn baza_hazirla(yol: &str) {
     };
     if let Err(e) = baza.execute(
         "CREATE TABLE IF NOT EXISTS mehsullar (
-            id INTEGER PRIMARY KEY,
-            ad TEXT NOT NULL,
-            qiymet REAL NOT NULL
+                id INTEGER PRIMARY KEY,
+                ad TEXT NOT NULL,
+                qiymet REAL NOT NULL
         )",
         (),
-    ) {
+    ){
         println!("SQL xetasi: {e}");
     }
 }

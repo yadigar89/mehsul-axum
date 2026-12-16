@@ -1,7 +1,9 @@
 mod yardimci;
 mod baza;
 mod mehsul;
+mod vezyyet;
 
+use vezyyet::Veziyyet;
 use mehsul::Mehsul;
 use baza::{baza_ac_yol, baza_hazirla};
 use yardimci::html_temizle;
@@ -15,11 +17,7 @@ use axum::Form;
 use axum::response::Redirect;
 use std::sync::{Arc, Mutex};
 
-#[derive(Clone)]
-struct Veziyyet{
-    baza_yolu: String,
-    sayac: Arc<Mutex<u32>>,
-}
+
 
 async fn ana_sehife() ->Html<&'static str> {
     Html("<h1>Mehsul Sayti</h1><p>Xos Gelmisen</p>")
