@@ -2,7 +2,9 @@ mod yardimci;
 mod baza;
 mod mehsul;
 mod vezyyet;
+mod handlerler;
 
+use handlerler::sehife;
 use vezyyet::Veziyyet;
 use mehsul::Mehsul;
 use baza::{baza_ac_yol, baza_hazirla};
@@ -130,52 +132,7 @@ async fn mehsul_sil(State(v): State<Veziyyet>,Path(id): Path<i64>) ->StatusCode 
         }
     }
 }
-async fn sehife(State(v): State<Veziyyet>) ->Html<String> {
-    let mut html = String::from("<h1>Mehsullar</h1><ul>");
 
-    let baza = match baza_ac_yol(&v.baza_yolu) {
-        Ok(b) =>b,
-        Err(e) =>{
-            println!("Baza xetasi: {e}");
-            return Html(String::from("<p>Baza xetasi</p>"));
-        }
-    };
-    let mut sorgu = match baza.prepare("SELECT id, ad, qiymet FROM mehsullar") {
-        Ok(s) =>s,
-        Err(e) => {
-            println!("SQL xetasi: {e}");
-            return Html(String::from("<p>SQL xetasi</p>"));
-        }
-    };
-    let neticeler = sorgu.query_map((), |setir| {
-        let id: i64 = setir.get(0)?;
-        let ad: String = setir.get(1)?;
-        let qiymet: f64 = setir.get(2)?;
-        Ok((id, ad, qiymet))
-    });
-    match neticeler {
-        Ok(siralar) =>{
-            for sira in siralar {
-                match sira {
-                    Ok((id, ad, qiymet)) =>html.push_str(&format!(
-                        r#"<li>{} - {} AZN<form method="post" action="/sil/{}" style="display:inline"><button>Sil</button></form></li>"#,
-                        html_temizle(&ad),
-                        qiymet,
-                        id
-                    )),
-                    Err(e) =>println!("Setir xetasi: {e}"),
-                }
-            }
-        }
-        Err(e) =>println!("SQL xetasi: {e}"),
-    }
-        html.push_str("</ul>");
-    html.push_str(r#"<h2>Yeni məhsul</h2><form method="post" action="/elave"><input name="ad" placeholder="Ad"><input name="qiymet" placeholder="Qiymət"><button>Əlavə et</button></form>"#);
-    let mut d = v.sayac.lock().unwrap();
-    *d += 1;
-    html.push_str(&format!("<p>Sehife {} defe acilib</p>", *d));
-    Html(html)
-}
 async fn forma_elave(State(v): State<Veziyyet>,Form(m): Form<Mehsul>)-> Result<Redirect, StatusCode>{
     if m.ad.trim().is_empty() {
         return Err(StatusCode::BAD_REQUEST);
