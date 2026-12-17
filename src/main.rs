@@ -4,16 +4,14 @@ mod mehsul;
 mod vezyyet;
 mod handlerler;
 
-use handlerler::{forma_elave, forma_sil, sehife};
+use handlerler::{
+    forma_elave, forma_sil, mehsul_elave, mehsul_sil, mehsul_tek, mehsullar, sehife,
+};
 use vezyyet::Veziyyet;
-use mehsul::Mehsul;
-use baza::{baza_ac_yol, baza_hazirla};
+use baza::baza_hazirla;
 use axum::{routing::{get, post}, Router};
 use axum::response::Html;
 use axum::extract::Path;
-use axum::extract::State;
-use axum::Json;
-use axum::http::StatusCode;
 use std::sync::{Arc, Mutex};
 
 
@@ -26,108 +24,6 @@ async fn salam() ->&'static str {
 }
 async fn salam_ad(Path(ad): Path<String>) ->String {
     format!("Salam {} necesen", ad)
-}
-async fn mehsullar(State(v): State<Veziyyet>)->Json<Vec<Mehsul>> {
-    let mut siyahi: Vec<Mehsul> = Vec::new();
-
-    let baza = match baza_ac_yol(&v.baza_yolu) {
-        Ok(b) =>b,
-        Err(e) => {
-            println!("Baza xetasi: {e}");
-            return Json(siyahi);
-        }
-    };
-    let mut sorgu = match baza.prepare("SELECT ad, qiymet FROM mehsullar") {
-        Ok(s) =>s,
-        Err(e) =>{
-            println!("SQL xetasi: {e}");
-            return Json(siyahi);
-        }
-    };
-    let neticeler = sorgu.query_map((), |setir| {
-        Ok(Mehsul{
-            ad: setir.get(0)?,
-            qiymet: setir.get(1)?,
-        })
-    });
-    match neticeler {
-        Ok(siralar) =>{
-            for sira in siralar {
-                match sira {
-                    Ok(m) => siyahi.push(m),
-                    Err(e) => println!("Setir xetasi: {e}"),
-                }
-            }
-        }
-        Err(e) => println!("SQL xetasi: {e}"),
-    }
-    Json(siyahi)
-}
-async fn mehsul_elave(State(v): State<Veziyyet>,Json(m): Json<Mehsul>) ->(StatusCode,String) {
-    let baza = match baza_ac_yol(&v.baza_yolu) {
-        Ok(b) =>b,
-        Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, format!("Baza xetasi: {e}")),
-    };
-    let netice = baza.execute(
-        "INSERT INTO mehsullar (ad, qiymet) VALUES (?1, ?2)",
-        (&m.ad, m.qiymet),
-    );
-    match netice {
-        Ok(_) =>(
-            StatusCode::CREATED,
-            format!("Ealve olundu: {} - {} AZN",m.ad, m.qiymet)
-        ),
-        Err(e) => (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            format!("SQL xetasi: {e}"),
-        ),
-    }
-}
-async fn mehsul_tek(State(v): State<Veziyyet>,
-Path(id): Path<i64>) ->Result<Json<Mehsul>, StatusCode>{
-    let baza = match baza_ac_yol(&v.baza_yolu) {
-        Ok(b) =>b,
-        Err(e) =>{
-            println!("Baza xetasi: {e}");
-            return Err(StatusCode::INTERNAL_SERVER_ERROR);
-        }
-    };
-    let netice = baza.query_row(
-        "SELECT ad, qiymet FROM mehsullar WHERE id = ?1",
-        (id,),
-        |setir| {
-            Ok(Mehsul {
-                ad: setir.get(0)?,
-                qiymet: setir.get(1)?,
-            })
-        },
-    );
-    match netice {
-        Ok(m) =>Ok(Json(m)),
-        Err(rusqlite::Error::QueryReturnedNoRows) =>Err(StatusCode::NOT_FOUND),
-        Err(e) =>{
-            println!("SQL xetasi: {e}");
-            return Err(StatusCode::INTERNAL_SERVER_ERROR);
-        }
-    }
-}
-async fn mehsul_sil(State(v): State<Veziyyet>,Path(id): Path<i64>) ->StatusCode {
-    let baza = match baza_ac_yol(&v.baza_yolu) {
-        Ok(b) =>b,
-        Err(e) => {
-            println!("Baza xetasi: {e}");
-            return StatusCode::INTERNAL_SERVER_ERROR;
-        }
-    };
-    let netice = baza.execute("DELETE FROM mehsullar WHERE id = ?1", (id,));
-    match netice {
-        Ok(0) => StatusCode::NO_CONTENT,
-        Ok(_) => StatusCode::NOT_FOUND,
-        Err(e) => {
-            println!("SQL xetasi: {e}");
-            StatusCode::INTERNAL_SERVER_ERROR
-        }
-    }
 }
 
 #[tokio::main]
