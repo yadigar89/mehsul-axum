@@ -5,26 +5,14 @@ mod vezyyet;
 mod handlerler;
 
 use handlerler::{
-    forma_elave, forma_sil, mehsul_elave, mehsul_sil, mehsul_tek, mehsullar, sehife,
+    ana_sehife, forma_elave, forma_sil, mehsul_elave, mehsul_sil, mehsul_tek, mehsullar, salam,
+    salam_ad, sehife,
 };
 use vezyyet::Veziyyet;
 use baza::baza_hazirla;
 use axum::{routing::{get, post}, Router};
-use axum::response::Html;
-use axum::extract::Path;
 use std::sync::{Arc, Mutex};
 
-
-
-async fn ana_sehife() ->Html<&'static str> {
-    Html("<h1>Mehsul Sayti</h1><p>Xos Gelmisen</p>")
-}
-async fn salam() ->&'static str {
-    "Salam Yadigar Bey"
-}
-async fn salam_ad(Path(ad): Path<String>) ->String {
-    format!("Salam {} necesen", ad)
-}
 
 #[tokio::main]
 async fn main() {

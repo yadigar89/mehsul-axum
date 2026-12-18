@@ -196,3 +196,12 @@ pub async fn mehsul_sil(State(v): State<Veziyyet>, Path(id): Path<i64>) ->Status
         }
     }
 }
+pub async fn ana_sehife() ->Html<&'static str> {
+    Html("<h1>Mehsul Sayti</h1><p>Xos Gelmisen</p>")
+}
+pub async fn salam() ->&'static str {
+    "Salam Yadigar Bey"
+}
+pub async fn salam_ad(Path(ad): Path<String>) ->String {
+    format!("Salam {} necesen", ad)
+}
