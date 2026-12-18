@@ -85,7 +85,7 @@ pub async fn forma_elave(
         Ok(_) => Ok(Redirect::to("/sehife")),
         Err(e) => {
             println!("SQL xetasi: {e}");
-            return Err(StatusCode::INTERNAL_SERVER_ERROR);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
         }
     }
 }
@@ -104,7 +104,7 @@ pub async fn forma_sil(
         Ok(_) => Ok(Redirect::to("/sehife")),
         Err(e) => {
             println!("SQL xetasi: {e}");
-            return Err(StatusCode::INTERNAL_SERVER_ERROR);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
         }
     }
 }
@@ -198,7 +198,7 @@ pub async fn mehsul_tek(
         Err(rusqlite::Error::QueryReturnedNoRows) => Err(StatusCode::NOT_FOUND),
         Err(e) => {
             println!("SQL xetasi: {e}");
-            return Err(StatusCode::INTERNAL_SERVER_ERROR);
+            Err(StatusCode::INTERNAL_SERVER_ERROR)
         }
     }
 }
