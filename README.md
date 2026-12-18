@@ -2,6 +2,8 @@
 
 A simple web server written in Rust with axum and SQLite. It lists products, adds new ones and deletes them.
 
+[![Rust](https://github.com/yadigar89/mehsul-axum/actions/workflows/rust.yml/badge.svg)](https://github.com/yadigar89/mehsul-axum/actions)
+
 ## Screenshot
 
 ![Product page](docs/sehife.png)
