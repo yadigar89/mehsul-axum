@@ -2,6 +2,8 @@
 name = "axum_ogren"
 version = "0.1.0"
 edition = "2024"
+description = "A simple product list web app built with Rust, axum and SQLite"
+license = "MIT"
 
 [dependencies]
 axum = "0.8"
