@@ -1,22 +1,23 @@
-mod yardimci;
 mod baza;
+mod handlerler;
 mod mehsul;
 mod vezyyet;
-mod handlerler;
+mod yardimci;
 
+use axum::{
+    Router,
+    routing::{get, post},
+};
+use baza::baza_hazirla;
 use handlerler::{
     ana_sehife, forma_elave, forma_sil, mehsul_elave, mehsul_sil, mehsul_tek, mehsullar, salam,
     salam_ad, sehife,
 };
-use vezyyet::Veziyyet;
-use baza::baza_hazirla;
-use axum::{routing::{get, post}, Router};
 use std::sync::{Arc, Mutex};
-
+use vezyyet::Veziyyet;
 
 #[tokio::main]
 async fn main() {
-
     let v = Veziyyet {
         baza_yolu: String::from("mehsullar.db"),
         sayac: Arc::new(Mutex::new(0)),
@@ -35,7 +36,7 @@ async fn main() {
         .with_state(v);
 
     let listener = match tokio::net::TcpListener::bind("127.0.0.1:3000").await {
-        Ok(l) =>l,
+        Ok(l) => l,
         Err(e) => {
             println!("Server baslamadi(3000 qapisi): {e}");
             return;
